@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';"
+  />
+  <title>MiP - kaavaeditori — Valokuvasta neulekaavioksi</title>
+  <meta name="theme-color" content="#3d5a58" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MiP kaava" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+  <link rel="stylesheet" href="styles.css?v=18" />
+</head>
+<body>
+  <!-- =====================================================================
+       Aloitussivu / Start Page
+       ===================================================================== -->
+  <section class="start-screen" id="startScreen" aria-label="Aloitussivu">
+    <div class="start-topbar">
+      <!-- Smaller MiP Logo in top-left corner -->
+      <div class="start-corner-logo">
+        <img src="assets/MIP_logo.jpg?v=12" alt="MiP logo" class="start-logo-img" />
+      </div>
+
+      <div class="lang-menu">
+        <span class="lang-flag" data-lang-flag aria-hidden="true"></span>
+        <label for="startLangSelect" data-i18n="languageLabel">Kieli</label>
+        <select id="startLangSelect" aria-label="Kieli / Språk / Language">
+          <option value="fi" selected>🇫🇮 Suomi</option>
+          <option value="sv">🇸🇪 Svenska</option>
+          <option value="en">🇬🇧 English</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="start-hero">
+      <div class="start-action-col">
+        <h1 class="start-title">MiP - kaavaeditori</h1>
+        <p class="start-lead" data-i18n="startLead">
+          Muunna valokuva 2–4 värin kirjoneulekaavioksi pipoihin, lapasiin, villasukkiin ja villapaitoihin — kuvan omilla väreillä tai harmaasävyinä.
+        </p>
+        <div class="start-actions">
+          <button id="startDesignBtn" class="btn btn-start" type="button">
+            <span data-i18n="startDesignBtn">Aloita kaavan suunnittelu</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+          <button id="startGuideBtn" class="btn btn-start-secondary" type="button" data-i18n="openGuideBtn">
+            Käyttöopas
+          </button>
+        </div>
+
+        <!-- Resume auto-saved work (shown automatically if a saved project exists in browser) -->
+        <div class="resume-card" id="resumeSavedBox" hidden>
+          <div class="resume-info">
+            <strong data-i18n="resumeSavedHeading">Tallennettu työ löytyi</strong>
+            <span id="resumeSavedMeta" class="muted-text"></span>
+          </div>
+          <div class="resume-actions">
+            <button id="resumeSavedBtn" class="btn btn-primary btn-sm" type="button">
+              Jatka tallennettua työtä →
+            </button>
+            <button id="clearSavedBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="clearSavedBtn">
+              Poista tallennus
+            </button>
+          </div>
+        </div>
+
+        <div class="start-load-row">
+          <button id="loadProjectStartBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="loadProjectFileBtn">
+            Avaa tallennettu projekti (.json)
+          </button>
+          <input id="projectFileInput" type="file" accept=".json,application/json" hidden />
+        </div>
+      </div>
+    </div>
+
+    <footer class="start-footer">
+      <p class="copyright" id="startCopyrightNotice">
+        &copy; 2026 MIP — MiP - kaavaeditori. Kaikki oikeudet pidätetään.
+      </p>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       Käyttöopas-sivu / Dedicated User Guide View
+       ===================================================================== -->
+  <section class="guide-view" id="guideView" hidden aria-label="Käyttöopas">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <button id="guideLogoHomeBtn" class="mip-logo mip-logo-btn" type="button" title="Aloitussivulle" aria-label="Aloitussivulle">
+            <img src="assets/MIP_logo.jpg?v=12" alt="MiP logo" class="mip-logo-img" />
+          </button>
+          <div>
+            <h1>MiP - kaavaeditori — <span data-i18n="guideHeading">Käyttöopas</span></h1>
+            <p class="subtitle" data-i18n="guideSubtitle">
+              Näin muunnat valokuvan neulekaavioksi ja lankaohjeeksi MiP - kaavaeditorilla
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="lang-menu">
+            <span class="lang-flag" data-lang-flag aria-hidden="true"></span>
+            <label for="guideLangSelect" data-i18n="languageLabel">Kieli</label>
+            <select id="guideLangSelect" aria-label="Kieli / Språk / Language">
+              <option value="fi" selected>🇫🇮 Suomi</option>
+              <option value="sv">🇸🇪 Svenska</option>
+              <option value="en">🇬🇧 English</option>
+            </select>
+          </div>
+
+          <button id="guideBackBtn" class="btn btn-secondary" type="button" data-i18n="backBtn">
+            ← Takaisin
+          </button>
+          <button id="guideToEditorBtn" class="btn btn-primary" type="button" data-i18n="goToEditorBtn">
+            Siirry suunnitteluun →
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="guide-main">
+      <div class="guide-sections" id="guideSectionsContainer">
+        <!-- Populated dynamically by js/app.js from js/i18n.js -->
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p class="copyright" id="guideCopyrightNotice">
+        &copy; 2026 MIP — MiP - kaavaeditori. Kaikki oikeudet pidätetään.
+      </p>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       Varsinainen 3-vaiheinen suunnittelija / 3-Step Pattern Designer
+       1. Kuva  |  2. Kaavio  |  3. Värit  (+ live chart preview on every step)
+       ===================================================================== -->
+  <div id="appView" hidden>
+    <!-- Print-only header: shows MiP logo & app attribution at top of printout -->
+    <div class="print-header" aria-hidden="true">
+      <img src="assets/MIP_logo.jpg?v=12" alt="MiP logo" class="print-logo-img" />
+      <div class="print-header-text">
+        <div class="print-app-name">MiP - kaavaeditori</div>
+        <div class="print-attribution" data-i18n="printAttribution">
+          Toteutettu MiP - kaavaeditori -sovelluksella
+        </div>
+      </div>
+    </div>
+
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <!-- MiP Brand Logo (click to return to start page) -->
+          <button id="backToStartBtn" class="mip-logo mip-logo-btn" type="button" title="Aloitussivulle" aria-label="Aloitussivulle">
+            <img id="mipLogoImg" src="assets/MIP_logo.jpg?v=12" alt="MiP logo" class="mip-logo-img" />
+          </button>
+
+          <div>
+            <h1>MiP - kaavaeditori</h1>
+            <p class="subtitle" data-i18n="appSubtitle">
+              Muunna valokuva 2–4 värin kirjoneulekaavioksi mitoituksella (kuvan värit tai harmaasävy)
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Language selector menu -->
+          <div class="lang-menu">
+            <span class="lang-flag" data-lang-flag aria-hidden="true"></span>
+            <label for="langSelect" data-i18n="languageLabel">Kieli</label>
+            <select id="langSelect" aria-label="Kieli / Språk / Language">
+              <option value="fi" selected>🇫🇮 Suomi</option>
+              <option value="sv">🇸🇪 Svenska</option>
+              <option value="en">🇬🇧 English</option>
+            </select>
+          </div>
+
+          <button id="headerGuideBtn" class="btn btn-ghost" type="button" data-i18n="openGuideBtn">
+            Käyttöopas
+          </button>
+          <button id="exportPngBtn" class="btn btn-primary" type="button" disabled data-i18n="downloadPng">
+            Lataa kaavio PNG
+          </button>
+          <button id="printBtn" class="btn btn-secondary" type="button" disabled data-i18n="printPattern">
+            Tulosta ohje
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-Step Page Navigation Bar -->
+    <nav class="step-nav-bar" aria-label="Suunnitteluvaiheet">
+      <div class="step-nav-inner" role="tablist">
+        <button id="stepTab1" class="step-tab is-active" type="button" role="tab" aria-selected="true" data-step="1">
+          <span class="step-num">1</span>
+          <span data-i18n="step1Tab">Kuva</span>
+        </button>
+        <span class="step-arrow" aria-hidden="true">→</span>
+        <button id="stepTab2" class="step-tab" type="button" role="tab" aria-selected="false" data-step="2">
+          <span class="step-num">2</span>
+          <span data-i18n="step2Tab">Kaavio</span>
+        </button>
+        <span class="step-arrow" aria-hidden="true">→</span>
+        <button id="stepTab3" class="step-tab" type="button" role="tab" aria-selected="false" data-step="3">
+          <span class="step-num">3</span>
+          <span data-i18n="step3Tab">Värit</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <!-- Left Column: Active Step Page Controls -->
+      <aside class="controls-panel" aria-label="Pattern settings">
+        <!-- ===============================================================
+             STEP 1: 1. Kuva (Photo upload, free crop & horizontal mirror)
+             =============================================================== -->
+        <div class="step-panel" id="stepPanel1" role="tabpanel" aria-labelledby="stepTab1">
+          <section class="card">
+            <h2 data-i18n="step1Heading">1. Kuva — lataa, rajaa ja peilaa</h2>
+
+            <label class="dropzone" id="dropzone" for="photoInput">
+              <input id="photoInput" type="file" accept="image/*" />
+              <span class="dropzone-title" data-i18n="dropzoneTitle">Valitse kuva tai pudota se tähän</span>
+              <span class="dropzone-hint" data-i18n="dropzoneHint">Selkeäkontrastiset kuvat toimivat parhaiten kirjoneuleessa</span>
+            </label>
+
+            <div class="sample-row">
+              <button id="loadSampleBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="loadSampleBtn">
+                Lataa esimerkkikuva (Pohjolan kissa)
+              </button>
+              <span id="photoMeta" class="muted-text" data-i18n="noImageLoaded">Ei kuvaa ladattuna</span>
+            </div>
+
+            <div class="crop-workspace" id="cropWorkspace" hidden>
+              <div class="crop-header">
+                <strong data-i18n="cropHeading">Rajaa suurennettava alue</strong>
+                <div class="crop-toolbar-btns">
+                  <button id="mirrorPhotoBtn" class="btn btn-secondary btn-sm" type="button" aria-pressed="false" data-i18n="mirrorPhotoBtn">
+                    ⇄ Peilaa kuva
+                  </button>
+                  <button id="resetCropBtn" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="resetCropBtn">
+                    Nollaa rajaus
+                  </button>
+                </div>
+              </div>
+
+              <div class="crop-canvas-wrap">
+                <canvas id="sourcePreviewCanvas" width="360" height="260" aria-label="Interactive photo crop preview"></canvas>
+              </div>
+
+              <div class="crop-meta-row">
+                <span id="cropAreaInfo" class="muted-text">Koko kuva</span>
+                <span id="sourceDimensions" class="muted-text"></span>
+              </div>
+              <p class="crop-hint muted-text" data-i18n="cropHint">
+                Vedä kuvan päällä valitaksesi alueen. Voit siirtää laatikkoa tai venyttää kulmista.
+              </p>
+            </div>
+          </section>
+
+          <div class="step-footer-nav">
+            <span></span>
+            <button id="toStep2Btn" class="btn btn-primary" type="button" data-i18n="nextToStep2Btn">
+              Seuraava: 2. Kaavio →
+            </button>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             STEP 2: 2. Kaavio (Garment sizing, gauge, width, chain & grid)
+             =============================================================== -->
+        <div class="step-panel" id="stepPanel2" role="tabpanel" aria-labelledby="stepTab2" hidden>
+          <section class="card">
+            <h2 data-i18n="step2GarmentHeading">2. Kaavio — vaate ja mitoitus</h2>
+
+            <div class="field">
+              <label for="garmentSelect" data-i18n="garmentTypeLabel">Vaatetyyppi</label>
+              <select id="garmentSelect">
+                <option value="beanie">Pipo</option>
+                <option value="mittens">Lapaset</option>
+                <option value="socks">Villasukat (kuvio varteen)</option>
+                <option value="shirt">Villapaita</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="sizeSelect" data-i18n="sizePresetLabel">Kokovalinta</label>
+                <select id="sizeSelect"></select>
+              </div>
+              <div class="field">
+                <label for="placementSelect" data-i18n="placementLabel">Kuvioalue</label>
+                <select id="placementSelect"></select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="circumferenceInput">
+                  <span id="circumferenceLabel">Päänympärys (cm)</span>
+                </label>
+                <input id="circumferenceInput" type="number" min="12" max="160" step="1" />
+              </div>
+              <div class="field">
+                <label for="heightInput">
+                  <span id="heightLabel">Pipon korkeus (cm)</span>
+                </label>
+                <input id="heightInput" type="number" min="8" max="90" step="1" />
+              </div>
+            </div>
+
+            <div class="yarn-needle-row">
+              <div class="field">
+                <label for="yarnPresetSelect" data-i18n="yarnPresetLabel">Lankavahvuus (0–7)</label>
+                <select id="yarnPresetSelect">
+                  <option value="custom" data-i18n="yarnCustom">Oma neuletiheys</option>
+                  <option value="lace" data-i18n="yarnLace">0 – Lace (Pitsilanka) · 1,5–2,25 mm</option>
+                  <option value="super_fine" data-i18n="yarnSuperFine">1 – Super Fine (Fingering / Sock) · 2,25–3,25 mm</option>
+                  <option value="fine" data-i18n="yarnFine">2 – Fine (Sport / Baby) · 3,25–3,75 mm</option>
+                  <option value="light" data-i18n="yarnLight">3 – Light (DK) · 3,75–4,5 mm</option>
+                  <option value="medium" selected data-i18n="yarnMedium">4 – Medium (Worsted / Aran / 7 Velj.) · 4,5–5,5 mm</option>
+                  <option value="bulky" data-i18n="yarnBulky">5 – Bulky (Chunky) · 5,5–8 mm</option>
+                  <option value="super_bulky" data-i18n="yarnSuperBulky">6 – Super Bulky · 8–12 mm</option>
+                  <option value="jumbo" data-i18n="yarnJumbo">7 – Jumbo · 12,5+ mm</option>
+                </select>
+              </div>
+              <div class="needle-box" aria-live="polite">
+                <span class="needle-label" data-i18n="needleRecLabel">Suosituspuikot</span>
+                <strong class="needle-value" id="needleSizeValue">4,5–5,5 mm</strong>
+              </div>
+            </div>
+            <p id="yarnQuickInfo" class="yarn-quick-info muted-text"></p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="gaugeStitchesInput" data-i18n="gaugeStitchesLabel">Silmukoita / 10 cm</label>
+                <input id="gaugeStitchesInput" type="number" min="3" max="60" step="1" value="18" />
+              </div>
+              <div class="field">
+                <label for="gaugeRowsInput" data-i18n="gaugeRowsLabel">Kerroksia / 10 cm</label>
+                <input id="gaugeRowsInput" type="number" min="3" max="80" step="1" value="26" />
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="checkbox-label">
+                <input id="syncWidthCheckbox" type="checkbox" checked />
+                <span data-i18n="syncWidthLabel">Sovita kaavion leveys automaattisesti vaatteeseen</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 data-i18n="step2ChartHeading">Kaavion koko ja ketju</h2>
+
+            <div class="field">
+              <label for="chartWidthInput" data-i18n="chartWidthLabel">Kaavion leveys (silmukkaa)</label>
+              <input id="chartWidthInput" type="number" min="6" max="240" step="1" value="48" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="repeatCountInput" data-i18n="repeatCountLabel">Toisto / ketju (kpl)</label>
+                <input id="repeatCountInput" type="number" min="1" max="12" step="1" value="1" />
+              </div>
+              <div class="field">
+                <label for="repeatGapInput" data-i18n="repeatGapLabel">Väli kuvien välissä (s)</label>
+                <input id="repeatGapInput" type="number" min="0" max="10" step="1" value="2" disabled />
+              </div>
+            </div>
+
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input id="trueGaugeCheckbox" type="checkbox" checked />
+                <span data-i18n="trueGaugeLabel">Näytä todelliset silmukkamittasuhteet</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="gridLinesCheckbox" type="checkbox" checked />
+                <span data-i18n="gridLinesLabel">Näytä ruudukko ja numerointi</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="showRowGuideCheckbox" type="checkbox" checked />
+                <span data-i18n="showRowGuideLabel">Näytä &amp; tulosta kerroksittainen lankaohje</span>
+              </label>
+            </div>
+          </section>
+
+          <div class="step-footer-nav">
+            <button id="backToStep1Btn" class="btn btn-secondary" type="button" data-i18n="prevToStep1Btn">
+              ← 1. Kuva
+            </button>
+            <button id="toStep3Btn" class="btn btn-primary" type="button" data-i18n="nextToStep3Btn">
+              Seuraava: 3. Värit →
+            </button>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             STEP 3: 3. Värit (Colors, greyscale toggle, swatches & details)
+             =============================================================== -->
+        <div class="step-panel" id="stepPanel3" role="tabpanel" aria-labelledby="stepTab3" hidden>
+          <section class="card">
+            <h2 data-i18n="step3ColorsHeading">3. Värit — lankavärit ja harmaasävy</h2>
+
+            <div class="field">
+              <label for="colorCountSelect" data-i18n="colorCountLabel">Lankavärien määrä</label>
+              <select id="colorCountSelect">
+                <option value="2" selected data-i18n="color2">2 väriä (Aloittelija)</option>
+                <option value="3" data-i18n="color3">3 väriä (Keskitaso)</option>
+                <option value="4" data-i18n="color4">4 väriä (Edistynyt)</option>
+              </select>
+            </div>
+
+            <div class="color-mode-box">
+              <div class="color-mode-row">
+                <span class="color-mode-status" id="colorModeStatus">Kuvan värit</span>
+                <button id="toggleGreyscaleBtn" class="btn btn-secondary btn-sm" type="button">
+                  Muuta harmaasävyiksi
+                </button>
+              </div>
+
+              <div class="custom-yarns-section" id="customYarnsSection" hidden>
+                <div class="custom-yarns-header">
+                  <strong data-i18n="customYarnsHeading">Omat lankavärit</strong>
+                  <button id="resetYarnColorsBtn" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="resetYarnColorsBtn">
+                    Palauta oletusvärit
+                  </button>
+                </div>
+
+                <div class="yarn-picker-list" id="yarnColorPickers"></div>
+
+                <div class="wool-presets-wrap">
+                  <span class="wool-presets-label muted-text" id="woolPresetsLabel" data-i18n="woolPresetsLabel">
+                    Pikavalinta valitulle langalle:
+                  </span>
+                  <div class="wool-presets-grid" id="woolPresetsGrid" role="group" aria-label="Wool yarn color presets"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="checkbox-label">
+                <input id="invertCheckbox" type="checkbox" />
+                <span data-i18n="invertLabel">Käännä vaalea ja tumma lanka päinvastoin</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 data-i18n="step3DetailsHeading">Yksityiskohtien hienosäätö</h2>
+
+            <div class="field">
+              <div class="range-header">
+                <label for="thresholdSlider" data-i18n="thresholdLabel">Vaalea / tumma -tasapaino</label>
+                <output id="thresholdValue" for="thresholdSlider">128</output>
+              </div>
+              <input id="thresholdSlider" type="range" min="30" max="225" value="128" />
+            </div>
+
+            <div class="field">
+              <div class="range-header">
+                <label for="contrastSlider" data-i18n="contrastLabel">Kontrasti</label>
+                <output id="contrastValue" for="contrastSlider">15%</output>
+              </div>
+              <input id="contrastSlider" type="range" min="-60" max="100" value="15" />
+            </div>
+
+            <div class="field">
+              <div class="range-header">
+                <label for="sharpenSlider" data-i18n="sharpenLabel">Terävöitys (ääriviivat)</label>
+                <output id="sharpenValue" for="sharpenSlider">20%</output>
+              </div>
+              <input id="sharpenSlider" type="range" min="0" max="100" value="20" />
+            </div>
+
+            <div class="field">
+              <div class="range-header">
+                <label for="localDetailSlider" data-i18n="localDetailLabel">Paikallinen erottelu (varjot &amp; valo)</label>
+                <output id="localDetailValue" for="localDetailSlider">0%</output>
+              </div>
+              <input id="localDetailSlider" type="range" min="0" max="100" value="0" />
+            </div>
+
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input id="autoLevelsCheckbox" type="checkbox" checked />
+                <span data-i18n="autoLevelsLabel">Automaattiset sävytasot (Auto-tasot)</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="despeckleCheckbox" type="checkbox" />
+                <span data-i18n="despeckleLabel">Siivoa yksittäiset hajasäteet</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="ditherCheckbox" type="checkbox" />
+                <span data-i18n="ditherLabel">Pehmeä sävytys (rasterointi)</span>
+              </label>
+            </div>
+          </section>
+
+          <div class="step-footer-nav">
+            <button id="backToStep2Btn" class="btn btn-secondary" type="button" data-i18n="prevToStep2Btn">
+              ← 2. Kaavio
+            </button>
+            <span></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Area: Live Knitting Chart Preview (always visible on Steps 1, 2 & 3!) -->
+      <section class="output-panel" aria-label="Knitting pattern output">
+        <!-- Garment Sizing Summary (visible on Step 2 + Print) -->
+        <section class="card summary-card print-always-show" id="garmentSummaryCard" hidden>
+          <div class="summary-header">
+            <div>
+              <h2 id="summaryTitle">Pipo — Aikuinen M</h2>
+              <p id="summarySubtitle" class="muted-text"></p>
+            </div>
+            <span class="badge" id="gaugeBadge">18 s × 26 krs / 10 cm</span>
+          </div>
+
+          <div class="stats-grid" id="garmentStatsGrid">
+            <!-- Populated dynamically by js/app.js -->
+          </div>
+
+          <details class="garment-notes" open>
+            <summary data-i18n="garmentNotesSummary">Aloitusohjeet tälle vaatteelle</summary>
+            <ul id="garmentNotesList"></ul>
+          </details>
+        </section>
+
+        <!-- Live Chart Preview Stage (ALWAYS visible on Steps 1, 2 & 3 + Print) -->
+        <section class="card chart-card" id="chartCard">
+          <div class="chart-toolbar">
+            <div>
+              <h2 data-i18n="knittingChartHeading">Neulekaavio (esikatselu)</h2>
+              <p class="muted-text" id="chartMeta">
+                Lataa valokuva (tai klikkaa "Lataa esimerkkikuva") luodaksesi silmukkakaavion.
+              </p>
+            </div>
+            <div class="chart-tools">
+              <div class="paint-palette" id="paintPalette" hidden>
+                <span class="palette-label" data-i18n="brushLabel">Muokkaussivellin:</span>
+                <div id="paletteButtons" class="palette-buttons" role="group" aria-label="Select yarn color to paint"></div>
+              </div>
+              <button id="resetEditsBtn" class="btn btn-ghost btn-sm" type="button" hidden data-i18n="resetEditsBtn">
+                Palauta muokkaukset
+              </button>
+            </div>
+          </div>
+
+          <div class="yarn-legend" id="yarnLegend" hidden></div>
+
+          <!-- Touch-friendly Row Progress Tracker & Save Bar (tablet/phone knitting helper) -->
+          <div class="row-tracker-bar" id="rowTrackerBar" hidden>
+            <div class="row-tracker-controls">
+              <span class="tracker-label" data-i18n="currentRowLabel">Menossa kerros:</span>
+              <div class="tracker-stepper">
+                <button id="prevRowBtn" class="btn btn-secondary btn-sm tracker-step-btn" type="button" aria-label="Edellinen kerros">−</button>
+                <input id="currentRowInput" class="tracker-row-input" type="number" min="1" max="320" value="1" aria-label="Aktiivinen kerros" />
+                <span class="tracker-total" id="trackerTotalSpan">/ 1</span>
+                <button id="nextRowBtn" class="btn btn-tracker-next btn-sm" type="button" data-i18n="nextRowBtn">+ Seuraava krs</button>
+                <button id="toggleRowHighlightBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="true" data-i18n="highlightRowToggle">
+                  Korosta
+                </button>
+              </div>
+            </div>
+
+            <div class="row-tracker-save">
+              <span id="saveStatusText" class="save-status muted-text" aria-live="polite"></span>
+              <button id="saveProgressBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="saveWorkBtn">
+                Tallenna työ
+              </button>
+              <button id="exportProjectBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="exportProjectBtn">
+                Lataa .json
+              </button>
+            </div>
+
+            <div class="active-row-readout" id="activeRowReadout" hidden></div>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <div class="empty-state" id="emptyState">
+              <p class="empty-title" data-i18n="emptyTitle">Neulekaaviosi ilmestyy tähän</p>
+              <p class="muted-text" data-i18n="emptySubtitle">
+                Lataa mikä tahansa valokuva vasemmalta tai kokeile valmista Pohjolan kissa -esimerkkiä tutustuaksesi neuletiheyteen, mitoitukseen ja väreihin.
+              </p>
+            </div>
+            <canvas id="chartCanvas" hidden aria-label="Generated knitting stitch chart"></canvas>
+            <img id="printChartImg" class="print-chart-img" alt="Neulekaavio" hidden />
+          </div>
+
+          <p class="chart-tip muted-text" id="chartTip" hidden></p>
+        </section>
+
+        <!-- Row-by-Row Yarn Guide (visible on Step 3 + Print when enabled) -->
+        <section class="card row-guide-card" id="rowGuideCard" hidden aria-label="Kerroksittainen lankaohje">
+          <div class="row-guide-header">
+            <div>
+              <h2 data-i18n="rowGuideHeading">Kerroksittainen lankaohje (suljettu neule)</h2>
+              <p class="muted-text" data-i18n="rowGuideSubtitle">
+                Luetaan alhaalta ylöspäin ja oikealta vasemmalle. Hakasulkeissa näkyvät kyseisellä kerroksella tarvittavat langat.
+              </p>
+            </div>
+            <button id="downloadTxtBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="downloadTxtBtn">
+              Lataa tekstiohje (.txt)
+            </button>
+          </div>
+
+          <div class="row-guide-legend" id="rowGuideLegend"></div>
+          <ol class="row-guide-list" id="rowGuideList"></ol>
+        </section>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p id="footerInfo">
+        <strong>MiP - kaavaeditori</strong> — 100 % selaimessa toimiva, ei vaadi nettiyhteyttä.
+        Tutustu opiskelumateriaaleihin tiedostoissa <code>README.md</code> ja <code>docs/LEARNING_GUIDE.md</code>.
+      </p>
+      <p class="copyright" id="copyrightNotice">
+        &copy; 2026 MIP — MiP - kaavaeditori. Kaikki oikeudet pidätetään.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Scripts loaded in dependency order (classic scripts so opening index.html directly works with no server) -->
+  <script defer src="js/i18n.js?v=18"></script>
+  <script defer src="js/garments.js?v=18"></script>
+  <script defer src="js/imageProcessor.js?v=18"></script>
+  <script defer src="js/chartRenderer.js?v=18"></script>
+  <script defer src="js/app.js?v=18"></script>
+</body>
+</html>
